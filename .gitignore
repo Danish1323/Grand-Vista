@@ -1,0 +1,9 @@
+# Compiled binaries
+hotel
+proj
+
+# macOS system files
+.DS_Store
+
+# Build folders
+build/

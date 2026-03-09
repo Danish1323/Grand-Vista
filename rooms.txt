@@ -1,0 +1,7 @@
+101 Single 1500 1
+102 Single 1500 1
+103 Double 2500 1
+104 Double 2500 1
+201 Deluxe 3500 1
+202 Suite 5000 1
+301 Penthouse 10000 1
