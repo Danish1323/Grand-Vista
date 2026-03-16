@@ -1,9 +1,3 @@
-/*
-    Online Hotel Room Booking System
-    Case Study 181 - C++
-    Compile: clang++ hotel_booking.cpp -o hotel
-*/
-
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -11,37 +5,25 @@
 #include <iomanip>
 #include <limits>
 
-using std::cout;
-using std::cin;
-using std::endl;
-using std::string;
-using std::vector;
-using std::ofstream;
-using std::ifstream;
-using std::setw;
-using std::left;
-using std::right;
-using std::fixed;
-using std::setprecision;
-using std::getline;
+using namespace std;
 
-// ─── ANSI Colors ──────────────────────────────────────────────
-// Using constexpr instead of #define for type safety
-constexpr const char* RESET   = "\033[0m";
-constexpr const char* BOLD    = "\033[1m";
-constexpr const char* DIM     = "\033[2m";
+// Colors for terminal (makes it look nice!)
+const string RESET   = "\033[0m";
+const string BOLD    = "\033[1m";
+const string DIM     = "\033[2m";
 
-constexpr const char* RED     = "\033[31m";
-constexpr const char* GREEN   = "\033[32m";
-constexpr const char* YELLOW  = "\033[33m";
-constexpr const char* BLUE    = "\033[34m";
-constexpr const char* MAGENTA = "\033[35m";
-constexpr const char* CYAN    = "\033[36m";
+const string RED     = "\033[31m";
+const string GREEN   = "\033[32m";
+const string YELLOW  = "\033[33m";
+const string BLUE    = "\033[34m";
+const string MAGENTA = "\033[35m";
+const string CYAN    = "\033[36m";
 
-// ─── Constants ───────────────────────────────────────────────
-const double GST = 0.12;
 
-// ─── Data ────────────────────────────────────────────────────
+// Constants
+const double GST = 0.12; // 12% TAX
+
+// Structure Definitions
 struct Room {
     int    number;
     string type;
@@ -54,8 +36,8 @@ struct Booking {
     int    roomNumber;
     string guestName;
     int    nights;
-    double base;   // amount before GST
-    double total;  // final amount including GST
+    double base;   
+    double total;  
     bool   active;
 };
 
@@ -63,7 +45,8 @@ vector<Room>    rooms;
 vector<Booking> bookings;
 int             nextId = 1;
 
-// ─── File I/O ─────────────────────────────────────────────────
+// File input and output
+
 void saveData() {
     ofstream rf("rooms.txt");
     if (!rf.is_open()) { cout << RED << "  Error: cannot write rooms.txt\n" << RESET; return; }
@@ -114,7 +97,7 @@ void loadData() {
     }
 }
 
-// ─── UI Helpers ───────────────────────────────────────────────
+// UI Design Functions (for borders and lines)
 void topBar()    { cout << CYAN << "  ╔══════════════════════════════════════════════╗" << RESET << "\n"; }
 void midBar()    { cout << CYAN << "  ╠══════════════════════════════════════════════╣" << RESET << "\n"; }
 void botBar()    { cout << CYAN << "  ╚══════════════════════════════════════════════╝" << RESET << "\n"; }
@@ -139,7 +122,7 @@ Booking* findActiveBooking(int id) {
     return nullptr;
 }
 
-// ─── Banner ───────────────────────────────────────────────────
+// Header Banner
 void showBanner() {
     cout << "\n";
     topBar();
@@ -154,7 +137,7 @@ void showBanner() {
     cout << "\n";
 }
 
-// ─── Main Menu ────────────────────────────────────────────────
+// Menu Function
 void showMenu() {
     cout << "\n";
     topBar();
@@ -166,12 +149,13 @@ void showMenu() {
     cout << CYAN << "  ║" << RESET << RED    << "   [2]" << RESET << "  Checkout                              " << CYAN << "║" << RESET << "\n";
     cout << CYAN << "  ║" << RESET << YELLOW << "   [3]" << RESET << "  View All Rooms                        " << CYAN << "║" << RESET << "\n";
     cout << CYAN << "  ║" << RESET << BLUE   << "   [4]" << RESET << "  Booking History                       " << CYAN << "║" << RESET << "\n";
-    cout << CYAN << "  ║" << RESET << MAGENTA<< "   [5]" << RESET << "  Exit                                  " << CYAN << "║" << RESET << "\n";
+    cout << CYAN << "  ║" << RESET << MAGENTA<< "   [5]" << RESET << "  Search Guest                          " << CYAN << "║" << RESET << "\n";
+    cout << CYAN << "  ║" << RESET << DIM    << "   [6]" << RESET << "  Exit                                  " << CYAN << "║" << RESET << "\n";
     botBar();
     cout << "\n" << BOLD << "  Enter choice: " << RESET;
 }
 
-// ─── View Rooms ───────────────────────────────────────────────
+// Feature 1: View Rooms
 void viewRooms() {
     cout << "\n";
     rowTop();
@@ -209,7 +193,7 @@ void viewRooms() {
     rowBot();
 }
 
-// ─── Book Room ────────────────────────────────────────────────
+// Feature 2: Book a Room
 void bookRoom() {
     viewRooms();
 
@@ -256,6 +240,8 @@ void bookRoom() {
     char c; cin >> c; cin.ignore();
     if (c != 'y' && c != 'Y') { cout << YELLOW << "  Booking cancelled.\n" << RESET; return; }
 
+    cout << DIM << "  Processing your booking... Please wait...\n" << RESET;
+
     r->available = false;
     Booking b;
     b.id = nextId++; b.roomNumber = num; b.guestName = name;
@@ -267,7 +253,7 @@ void bookRoom() {
          << "  Booking ID: " << BOLD << CYAN << b.id << RESET << "\n\n";
 }
 
-// ─── Checkout ────────────────────────────────────────────────
+// Feature 3: Checkout Room
 void checkoutRoom() {
     cout << "\n";
     topBar();
@@ -329,6 +315,8 @@ void checkoutRoom() {
     char c; cin >> c; cin.ignore();
     if (c != 'y' && c != 'Y') { cout << YELLOW << "  Checkout cancelled.\n" << RESET; return; }
 
+    cout << DIM << "  Processing checkout... Please wait...\n" << RESET;
+
     b->active = false;
     if (r) r->available = true;
     saveData();
@@ -336,7 +324,7 @@ void checkoutRoom() {
     cout << "\n" << GREEN << BOLD << "  ✔ Checked out successfully! Thank you for staying." << RESET << "\n\n";
 }
 
-// ─── Booking History ─────────────────────────────────────────
+// Feature 4: Booking History
 void viewHistory() {
     cout << "\n";
     topBar();
@@ -372,7 +360,43 @@ void viewHistory() {
     cout << "\n";
 }
 
-// ─── Main ─────────────────────────────────────────────────────
+// Feature 5: Search Guest
+// A simple new feature to easily find guests!
+void searchGuest() {
+    cout << "\n";
+    topBar();
+    cout << CYAN << "  ║" << RESET << BOLD << YELLOW
+         << "              SEARCH GUEST                      "
+         << RESET << CYAN << "║\n" << RESET;
+    midBar();
+
+    cout << "\n" << BOLD << "  Enter Guest Name to Search: " << RESET;
+    string searchName;
+    getline(cin, searchName);
+
+    bool found = false;
+    cout << "\n" << BOLD << "  Search Results:\n" << RESET;
+    for (int i = 0; i < (int)bookings.size(); i++) {
+        const Booking& b = bookings[i];
+        // We use .find() so even partial names will match
+        if (b.guestName.find(searchName) != string::npos) {
+            found = true;
+            string status = b.active ? (GREEN + "Active" + RESET) : (DIM + "Checked Out" + RESET);
+            
+            cout << "  👤 Guest: " << BOLD << b.guestName << RESET 
+                 << " | 🛏️  Room: " << b.roomNumber 
+                 << " | 💰 Total: Rs." << b.total 
+                 << " | Status: " << status << "\n";
+        }
+    }
+    
+    if (!found) {
+        cout << RED << "  No guest found with that name.\n" << RESET;
+    }
+    cout << "\n";
+}
+
+// Main Program
 int main() {
     loadData();
     showBanner();
@@ -394,13 +418,14 @@ int main() {
             case 2: checkoutRoom(); break;
             case 3: viewRooms();    break;
             case 4: viewHistory();  break;
-            case 5:
+            case 5: searchGuest();  break;
+            case 6:
                 cout << "\n" << GREEN << BOLD
                      << "  Thank you for choosing Grand Vista Hotel. Goodbye!"
                      << RESET << "\n\n";
                 return 0;
             default:
-                cout << RED << "  Invalid choice. Please enter 1-5.\n" << RESET;
+                cout << RED << "  Invalid choice. Please enter 1-6.\n" << RESET;
         }
     }
 }
